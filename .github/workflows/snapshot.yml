@@ -1,0 +1,27 @@
+name: Collect a public district snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/snapshot.yml', 'fetch_osm.py']
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch only public map features for review
+        run: python3 fetch_osm.py
+      - name: Save the reduced extract without changing the published study
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nellore-snapshot
+          path: outputs/nellore.json
+          if-no-files-found: error
+          retention-days: 7
